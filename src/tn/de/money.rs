@@ -1,8 +1,8 @@
 //! Money TN tagger for German.
 //!
 //! Converts written currency expressions to spoken German:
-//! - "5,50 €" → "fuenf euro und fuenfzig cent"
-//! - "€5.50" → "fuenf euro und fuenfzig cent"
+//! - "5,50 €" → "fünf euro und fünfzig cent"
+//! - "€5.50" → "fünf euro und fünfzig cent"
 //! - "$100" → "hundert dollar"
 //! - "£1" → "ein pfund"
 
@@ -122,13 +122,13 @@ fn parse_prefix_currency(input: &str) -> Option<String> {
     }
 
     if let Some(scale_word) = scale {
-        // With scale: "$2,5 milliarden" → "zwei komma fuenf milliarden dollar"
+        // With scale: "$2,5 milliarden" → "zwei komma fünf milliarden dollar"
         let decimal_sep = if amount_str.contains(',') {
             ','
         } else if amount_str.contains('.') {
             '.'
         } else {
-            // No decimal: "$50 millionen" → "fuenfzig millionen dollar"
+            // No decimal: "$50 millionen" → "fünfzig millionen dollar"
             let clean: String = amount_str.chars().filter(|c| c.is_ascii_digit()).collect();
             let n: i64 = clean.parse().ok()?;
             let words = number_to_words(n);
@@ -255,11 +255,11 @@ mod tests {
 
     #[test]
     fn test_euro_suffix() {
-        assert_eq!(parse("5 €"), Some("fuenf euro".to_string()));
+        assert_eq!(parse("5 €"), Some("fünf euro".to_string()));
         assert_eq!(parse("1 €"), Some("ein euro".to_string()));
         assert_eq!(
             parse("5,50 €"),
-            Some("fuenf euro und fuenfzig cent".to_string())
+            Some("fünf euro und fünfzig cent".to_string())
         );
     }
 
@@ -272,7 +272,7 @@ mod tests {
 
     #[test]
     fn test_cents_only() {
-        assert_eq!(parse("€0.50"), Some("fuenfzig cent".to_string()));
+        assert_eq!(parse("€0.50"), Some("fünfzig cent".to_string()));
         assert_eq!(parse("$0.01"), Some("eins cent".to_string()));
     }
 
@@ -280,7 +280,7 @@ mod tests {
     fn test_dollars_and_cents() {
         assert_eq!(
             parse("$5.50"),
-            Some("fuenf dollar und fuenfzig cent".to_string())
+            Some("fünf dollar und fünfzig cent".to_string())
         );
         assert_eq!(parse("$1.01"), Some("ein dollar und eins cent".to_string()));
         assert_eq!(parse("$0.99"), Some("neunundneunzig cent".to_string()));
@@ -290,17 +290,17 @@ mod tests {
     fn test_large_amounts() {
         assert_eq!(
             parse("$2,5 milliarden"),
-            Some("zwei komma fuenf milliarden dollar".to_string())
+            Some("zwei komma fünf milliarden dollar".to_string())
         );
         assert_eq!(
             parse("$50 millionen"),
-            Some("fuenfzig millionen dollar".to_string())
+            Some("fünfzig millionen dollar".to_string())
         );
     }
 
     #[test]
     fn test_trailing_dot() {
-        assert_eq!(parse("$5."), Some("fuenf dollar".to_string()));
+        assert_eq!(parse("$5."), Some("fünf dollar".to_string()));
         assert_eq!(parse("$1."), Some("ein dollar".to_string()));
     }
 

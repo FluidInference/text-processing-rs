@@ -14,7 +14,7 @@ const SPECIAL_ORDINALS: &[(u32, &str)] = &[
     (2, "zweite"),
     (3, "dritte"),
     (4, "vierte"),
-    (5, "fuenfte"),
+    (5, "fünfte"),
     (6, "sechste"),
     (7, "siebte"),
     (8, "achte"),
@@ -73,7 +73,7 @@ pub(crate) fn ordinal_word_ter(n: u32) -> String {
         2 => "zweiter".to_string(),
         3 => "dritter".to_string(),
         4 => "vierter".to_string(),
-        5 => "fuenfter".to_string(),
+        5 => "fünfter".to_string(),
         6 => "sechster".to_string(),
         7 => "siebter".to_string(),
         8 => "achter".to_string(),
@@ -106,8 +106,8 @@ mod tests {
     fn test_regular_ordinals() {
         assert_eq!(parse("9."), Some("neunte".to_string()));
         assert_eq!(parse("10."), Some("zehnte".to_string()));
-        assert_eq!(parse("12."), Some("zwoelfte".to_string()));
-        assert_eq!(parse("15."), Some("fuenfzehnte".to_string()));
+        assert_eq!(parse("12."), Some("zwölfte".to_string()));
+        assert_eq!(parse("15."), Some("fünfzehnte".to_string()));
     }
 
     #[test]

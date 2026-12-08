@@ -2,8 +2,8 @@
 //!
 //! Converts written-form text to spoken German:
 //! - "200" → "zweihundert"
-//! - "5,50 €" → "fuenf euro und fuenfzig cent"
-//! - "5. Januar 2025" → "fuenfter januar zweitausendfuenfundzwanzig"
+//! - "5,50 €" → "fünf euro und fünfzig cent"
+//! - "5. Januar 2025" → "fünfter januar zweitausendfünfundzwanzig"
 
 pub mod cardinal;
 pub mod date;
@@ -19,20 +19,20 @@ pub mod whitelist;
 /// Ones words indexed by value (0..13).
 /// "eins" is the standalone form; "ein" is used in compounds.
 const ONES: [&str; 13] = [
-    "null", "eins", "zwei", "drei", "vier", "fuenf", "sechs", "sieben", "acht", "neun", "zehn",
-    "elf", "zwoelf",
+    "null", "eins", "zwei", "drei", "vier", "fünf", "sechs", "sieben", "acht", "neun", "zehn",
+    "elf", "zwölf",
 ];
 
 /// Ones words used inside compounds (einundzwanzig, einhundert).
 const ONES_COMPOUND: [&str; 10] = [
-    "", "ein", "zwei", "drei", "vier", "fuenf", "sechs", "sieben", "acht", "neun",
+    "", "ein", "zwei", "drei", "vier", "fünf", "sechs", "sieben", "acht", "neun",
 ];
 
 /// Teens 13..19.
 const TEENS: [&str; 7] = [
     "dreizehn",
     "vierzehn",
-    "fuenfzehn",
+    "fünfzehn",
     "sechzehn",
     "siebzehn",
     "achtzehn",
@@ -41,7 +41,7 @@ const TEENS: [&str; 7] = [
 
 /// Tens words indexed by tens digit (2..9 → index 0..7).
 const TENS: [&str; 8] = [
-    "zwanzig", "dreissig", "vierzig", "fuenfzig", "sechzig", "siebzig", "achtzig", "neunzig",
+    "zwanzig", "dreißig", "vierzig", "fünfzig", "sechzig", "siebzig", "achtzig", "neunzig",
 ];
 
 /// Convert an integer to German words.
@@ -97,8 +97,8 @@ fn unsigned_to_words(n: u64) -> String {
                 };
 
                 // In German, remainder < 100 is concatenated directly to thousands:
-                // "zweitausendfuenfundzwanzig" (2025) but
-                // "eintausend zweihundertvierunddreissig" (1234)
+                // "zweitausendfünfundzwanzig" (2025) but
+                // "eintausend zweihundertvierunddreißig" (1234)
                 if remaining > 0 && remaining < 100 {
                     let rest_words = two_digit_to_words(remaining as u32);
                     parts.push(format!("{}{}", thousands_word, rest_words));
@@ -216,19 +216,19 @@ mod tests {
         assert_eq!(number_to_words(1), "eins");
         assert_eq!(number_to_words(10), "zehn");
         assert_eq!(number_to_words(11), "elf");
-        assert_eq!(number_to_words(12), "zwoelf");
+        assert_eq!(number_to_words(12), "zwölf");
         assert_eq!(number_to_words(13), "dreizehn");
         assert_eq!(number_to_words(17), "siebzehn");
         assert_eq!(number_to_words(20), "zwanzig");
         assert_eq!(number_to_words(21), "einundzwanzig");
-        assert_eq!(number_to_words(32), "zweiunddreissig");
+        assert_eq!(number_to_words(32), "zweiunddreißig");
     }
 
     #[test]
     fn test_tens() {
-        assert_eq!(number_to_words(30), "dreissig");
+        assert_eq!(number_to_words(30), "dreißig");
         assert_eq!(number_to_words(40), "vierzig");
-        assert_eq!(number_to_words(50), "fuenfzig");
+        assert_eq!(number_to_words(50), "fünfzig");
         assert_eq!(number_to_words(60), "sechzig");
         assert_eq!(number_to_words(70), "siebzig");
         assert_eq!(number_to_words(80), "achtzig");
@@ -249,10 +249,10 @@ mod tests {
     fn test_thousands() {
         assert_eq!(number_to_words(1000), "eintausend");
         assert_eq!(number_to_words(2000), "zweitausend");
-        assert_eq!(number_to_words(2025), "zweitausendfuenfundzwanzig");
+        assert_eq!(number_to_words(2025), "zweitausendfünfundzwanzig");
         assert_eq!(
             number_to_words(1234),
-            "eintausend zweihundertvierunddreissig"
+            "eintausend zweihundertvierunddreißig"
         );
     }
 
@@ -269,7 +269,7 @@ mod tests {
         assert_eq!(number_to_words(1_000_000_000_000_000), "eine billiarde");
         assert_eq!(
             number_to_words(2_000_000_000_000_000_005),
-            "zwei trillionen fuenf"
+            "zwei trillionen fünf"
         );
         assert!(number_to_words(i64::MAX).starts_with("neun trillionen"));
     }

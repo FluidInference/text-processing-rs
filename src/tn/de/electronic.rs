@@ -2,7 +2,7 @@
 //!
 //! Converts written emails and URLs to spoken German form:
 //! - "test@gmail.com" -> "t e s t at g m a i l punkt c o m"
-//! - "http://www.example.com" -> "h t t p doppelpunkt schraegstrich schraegstrich w w w punkt e x a m p l e punkt c o m"
+//! - "http://www.example.com" -> "h t t p doppelpunkt schrägstrich schrägstrich w w w punkt e x a m p l e punkt c o m"
 
 /// Parse an email or URL to spoken German form.
 pub fn parse(input: &str) -> Option<String> {
@@ -54,10 +54,10 @@ fn parse_url(input: &str) -> Option<String> {
     let lower = input.to_lowercase();
 
     let rest = if lower.starts_with("https://") {
-        result.push_str("h t t p s doppelpunkt schraegstrich schraegstrich");
+        result.push_str("h t t p s doppelpunkt schrägstrich schrägstrich");
         &input["https://".len()..]
     } else if lower.starts_with("http://") {
-        result.push_str("h t t p doppelpunkt schraegstrich schraegstrich");
+        result.push_str("h t t p doppelpunkt schrägstrich schrägstrich");
         &input["http://".len()..]
     } else {
         input
@@ -91,7 +91,7 @@ fn spell_electronic(s: &str) -> String {
         match c {
             '-' => parts.push("bindestrich".to_string()),
             '_' => parts.push("unterstrich".to_string()),
-            '/' => parts.push("schraegstrich".to_string()),
+            '/' => parts.push("schrägstrich".to_string()),
             '~' => parts.push("tilde".to_string()),
             ':' => parts.push("doppelpunkt".to_string()),
             c if c.is_ascii_alphabetic() => {
@@ -116,7 +116,7 @@ fn digit_word_de(c: char) -> String {
         '2' => "zwei",
         '3' => "drei",
         '4' => "vier",
-        '5' => "fuenf",
+        '5' => "fünf",
         '6' => "sechs",
         '7' => "sieben",
         '8' => "acht",
@@ -147,7 +147,7 @@ mod tests {
         assert_eq!(
             parse("http://www.example.com"),
             Some(
-                "h t t p doppelpunkt schraegstrich schraegstrich w w w punkt e x a m p l e punkt c o m"
+                "h t t p doppelpunkt schrägstrich schrägstrich w w w punkt e x a m p l e punkt c o m"
                     .to_string()
             )
         );

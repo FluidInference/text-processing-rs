@@ -4,7 +4,7 @@
 //! - "Dr." -> "doktor"
 //! - "Hr." -> "herr"
 //! - "z.B." -> "zum beispiel"
-//! - "GmbH" -> "gesellschaft mit beschraenkter haftung"
+//! - "GmbH" -> "gesellschaft mit beschränkter haftung"
 
 use lazy_static::lazy_static;
 use std::collections::HashMap;
@@ -28,7 +28,7 @@ lazy_static! {
 
         // Common abbreviations
         m.insert("z.B.", "zum beispiel");
-        m.insert("d.h.", "das heisst");
+        m.insert("d.h.", "das heißt");
         m.insert("usw.", "und so weiter");
         m.insert("etc.", "et cetera");
         m.insert("bzw.", "beziehungsweise");
@@ -37,8 +37,8 @@ lazy_static! {
 
         // Organizational
         m.insert("Nr.", "nummer");
-        m.insert("Str.", "strasse");
-        m.insert("GmbH", "gesellschaft mit beschraenkter haftung");
+        m.insert("Str.", "straße");
+        m.insert("GmbH", "gesellschaft mit beschränkter haftung");
         m.insert("AG", "aktiengesellschaft");
         m.insert("Abt.", "abteilung");
         m.insert("Tel.", "telefon");
@@ -74,11 +74,11 @@ mod tests {
     #[test]
     fn test_abbreviations() {
         assert_eq!(parse("z.B."), Some("zum beispiel".to_string()));
-        assert_eq!(parse("d.h."), Some("das heisst".to_string()));
+        assert_eq!(parse("d.h."), Some("das heißt".to_string()));
         assert_eq!(parse("usw."), Some("und so weiter".to_string()));
         assert_eq!(
             parse("GmbH"),
-            Some("gesellschaft mit beschraenkter haftung".to_string())
+            Some("gesellschaft mit beschränkter haftung".to_string())
         );
     }
 

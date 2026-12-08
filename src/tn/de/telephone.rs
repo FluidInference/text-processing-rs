@@ -1,9 +1,9 @@
 //! Telephone TN tagger for German.
 //!
 //! Converts written phone numbers to spoken German form:
-//! - "030-1234-5678" -> "null drei null, eins zwei drei vier, fuenf sechs sieben acht"
-//! - "+49-30-1234-5678" -> "plus vier neun, drei null, eins zwei drei vier, fuenf sechs sieben acht"
-//! - "(030) 123-4567" -> "null drei null, eins zwei drei, vier fuenf sechs sieben"
+//! - "030-1234-5678" -> "null drei null, eins zwei drei vier, fünf sechs sieben acht"
+//! - "+49-30-1234-5678" -> "plus vier neun, drei null, eins zwei drei vier, fünf sechs sieben acht"
+//! - "(030) 123-4567" -> "null drei null, eins zwei drei, vier fünf sechs sieben"
 
 /// Parse a written phone number to spoken German form.
 pub fn parse(input: &str) -> Option<String> {
@@ -118,7 +118,7 @@ fn spell_digit_group(group: &str) -> String {
                 '2' => "zwei",
                 '3' => "drei",
                 '4' => "vier",
-                '5' => "fuenf",
+                '5' => "fünf",
                 '6' => "sechs",
                 '7' => "sieben",
                 '8' => "acht",
@@ -139,7 +139,7 @@ mod tests {
     fn test_standard_phone() {
         assert_eq!(
             parse("030-1234-5678"),
-            Some("null drei null, eins zwei drei vier, fuenf sechs sieben acht".to_string())
+            Some("null drei null, eins zwei drei vier, fünf sechs sieben acht".to_string())
         );
     }
 
@@ -148,7 +148,7 @@ mod tests {
         assert_eq!(
             parse("+49-30-1234-5678"),
             Some(
-                "plus vier neun, drei null, eins zwei drei vier, fuenf sechs sieben acht"
+                "plus vier neun, drei null, eins zwei drei vier, fünf sechs sieben acht"
                     .to_string()
             )
         );
@@ -158,7 +158,7 @@ mod tests {
     fn test_parentheses() {
         assert_eq!(
             parse("(030) 123-4567"),
-            Some("null drei null, eins zwei drei, vier fuenf sechs sieben".to_string())
+            Some("null drei null, eins zwei drei, vier fünf sechs sieben".to_string())
         );
     }
 
@@ -166,7 +166,7 @@ mod tests {
     fn test_dots() {
         assert_eq!(
             parse("555.123.4567"),
-            Some("fuenf fuenf fuenf, eins zwei drei, vier fuenf sechs sieben".to_string())
+            Some("fünf fünf fünf, eins zwei drei, vier fünf sechs sieben".to_string())
         );
     }
 

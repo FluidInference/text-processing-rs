@@ -25,7 +25,7 @@ lazy_static! {
         m.insert("m", UnitInfo { singular: "meter", plural: "meter" });
         m.insert("km", UnitInfo { singular: "kilometer", plural: "kilometer" });
         m.insert("in", UnitInfo { singular: "zoll", plural: "zoll" });
-        m.insert("ft", UnitInfo { singular: "fuss", plural: "fuss" });
+        m.insert("ft", UnitInfo { singular: "fuß", plural: "fuß" });
         m.insert("mi", UnitInfo { singular: "meile", plural: "meilen" });
 
         // Weight
@@ -201,7 +201,7 @@ mod tests {
 
     #[test]
     fn test_percentage() {
-        assert_eq!(parse("50%"), Some("fuenfzig prozent".to_string()));
+        assert_eq!(parse("50%"), Some("fünfzig prozent".to_string()));
         assert_eq!(parse("100%"), Some("einhundert prozent".to_string()));
     }
 
@@ -215,7 +215,7 @@ mod tests {
 
     #[test]
     fn test_data() {
-        assert_eq!(parse("500 MB"), Some("fuenfhundert megabyte".to_string()));
+        assert_eq!(parse("500 MB"), Some("fünfhundert megabyte".to_string()));
         assert_eq!(parse("1 GB"), Some("ein gigabyte".to_string()));
     }
 
@@ -223,7 +223,7 @@ mod tests {
     fn test_decimal_with_empty_integer() {
         assert_eq!(
             parse(".5 kg"),
-            Some("null komma fuenf kilogramm".to_string())
+            Some("null komma fünf kilogramm".to_string())
         );
     }
 

@@ -1,9 +1,9 @@
 //! Date TN tagger for German.
 //!
 //! Converts written date expressions to spoken German:
-//! - "5. Januar 2025" → "fuenfter januar zweitausendfuenfundzwanzig"
-//! - "05.01.2025" → "fuenfter erster zweitausendfuenfundzwanzig"
-//! - "January 5, 2025" → "fuenfter januar zweitausendfuenfundzwanzig"
+//! - "5. Januar 2025" → "fünfter januar zweitausendfünfundzwanzig"
+//! - "05.01.2025" → "fünfter erster zweitausendfünfundzwanzig"
+//! - "January 5, 2025" → "fünfter januar zweitausendfünfundzwanzig"
 
 use super::number_to_words;
 use super::ordinal::ordinal_word_ter;
@@ -11,7 +11,7 @@ use super::ordinal::ordinal_word_ter;
 const MONTHS_DE: &[(&str, &str)] = &[
     ("januar", "januar"),
     ("februar", "februar"),
-    ("maerz", "maerz"),
+    ("märz", "märz"),
     ("april", "april"),
     ("mai", "mai"),
     ("juni", "juni"),
@@ -42,7 +42,7 @@ const MONTH_NAMES: &[&str] = &[
     "",
     "januar",
     "februar",
-    "maerz",
+    "märz",
     "april",
     "mai",
     "juni",
@@ -54,10 +54,41 @@ const MONTH_NAMES: &[&str] = &[
     "dezember",
 ];
 
-/// Parse a written date to spoken German.
+/// Prepositions that put the following date in the dative: "am 3. Oktober" is
+/// "am dritten Oktober", not "am dritter Oktober" (#118).
+const DATIVE_PREPOSITIONS: &[&str] = &["am", "zum", "vom", "dem", "beim"];
+
+/// Parse a written date to spoken German. A leading dative preposition is
+/// kept and the ordinals after it take the dative ending ("am dritten").
 pub fn parse(input: &str) -> Option<String> {
     let trimmed = input.trim();
 
+    if let Some((head, rest)) = trimmed.split_once(char::is_whitespace) {
+        let prep = head.to_lowercase();
+        if DATIVE_PREPOSITIONS.contains(&prep.as_str()) {
+            let rest = rest.trim();
+            return parse_date_body(rest).map(|spoken| format!("{} {}", head, dative(&spoken)));
+        }
+    }
+
+    parse_date_body(trimmed)
+}
+
+/// Dative forms of the nominative ordinals a date verbalizes: "dritter" →
+/// "dritten", "einunddreißigster" → "einunddreißigsten". Month names and
+/// years never end in "ter", so the suffix rule is safe here.
+fn dative(spoken: &str) -> String {
+    spoken
+        .split(' ')
+        .map(|word| match word.strip_suffix("ter") {
+            Some(stem) => format!("{}ten", stem),
+            None => word.to_string(),
+        })
+        .collect::<Vec<_>>()
+        .join(" ")
+}
+
+fn parse_date_body(trimmed: &str) -> Option<String> {
     // Try decade: "1980s" → "die achtziger jahre"
     if let Some(result) = parse_decade(trimmed) {
         return Some(result);
@@ -267,7 +298,7 @@ fn parse_numeric_date(input: &str) -> Option<String> {
 }
 
 /// Verbalize a year in German.
-/// - 2025 → "zweitausendfuenfundzwanzig"
+/// - 2025 → "zweitausendfünfundzwanzig"
 /// - 2000 → "zweitausend"
 /// - 1990 → "neunzehnhundertneunzig"
 fn verbalize_year(year: u32) -> Option<String> {
@@ -283,10 +314,35 @@ mod tests {
     use super::*;
 
     #[test]
+    fn test_dative_after_preposition() {
+        assert_eq!(
+            parse("am 3. Oktober 2025"),
+            Some("am dritten oktober zweitausendfünfundzwanzig".to_string())
+        );
+        assert_eq!(parse("zum 1. Mai"), Some("zum ersten mai".to_string()));
+        assert_eq!(
+            parse("vom 31. August"),
+            Some("vom einunddreißigsten august".to_string())
+        );
+        assert_eq!(
+            parse("dem 05.01.2025"),
+            Some("dem fünften januar zweitausendfünfundzwanzig".to_string())
+        );
+        // Nominative without a preposition is unchanged, and a preposition
+        // without a date is not a date.
+        assert_eq!(
+            parse("3. Oktober 2025"),
+            Some("dritter oktober zweitausendfünfundzwanzig".to_string())
+        );
+        assert_eq!(parse("am Bahnhof"), None);
+        assert_eq!(parse("am"), None);
+    }
+
+    #[test]
     fn test_german_date() {
         assert_eq!(
             parse("5. Januar 2025"),
-            Some("fuenfter januar zweitausendfuenfundzwanzig".to_string())
+            Some("fünfter januar zweitausendfünfundzwanzig".to_string())
         );
         assert_eq!(parse("1. Mai"), Some("erster mai".to_string()));
         assert_eq!(
@@ -299,7 +355,7 @@ mod tests {
     fn test_english_month() {
         assert_eq!(
             parse("January 5, 2025"),
-            Some("fuenfter januar zweitausendfuenfundzwanzig".to_string())
+            Some("fünfter januar zweitausendfünfundzwanzig".to_string())
         );
     }
 
@@ -307,11 +363,11 @@ mod tests {
     fn test_numeric_date() {
         assert_eq!(
             parse("05.01.2025"),
-            Some("fuenfter januar zweitausendfuenfundzwanzig".to_string())
+            Some("fünfter januar zweitausendfünfundzwanzig".to_string())
         );
         assert_eq!(
             parse("31.12.1999"),
-            Some("einunddreissigster dezember eintausend neunhundertneunundneunzig".to_string())
+            Some("einunddreißigster dezember eintausend neunhundertneunundneunzig".to_string())
         );
     }
 
@@ -332,7 +388,7 @@ mod tests {
     fn test_year_verbalization() {
         assert_eq!(
             verbalize_year(2025),
-            Some("zweitausendfuenfundzwanzig".to_string())
+            Some("zweitausendfünfundzwanzig".to_string())
         );
         assert_eq!(verbalize_year(2000), Some("zweitausend".to_string()));
         assert_eq!(

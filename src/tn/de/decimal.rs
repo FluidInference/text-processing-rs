@@ -2,7 +2,7 @@
 //!
 //! Converts written decimal numbers to spoken German:
 //! - "3,14" → "drei komma eins vier"
-//! - "0,5" → "null komma fuenf"
+//! - "0,5" → "null komma fünf"
 //! - "-3,14" → "minus drei komma eins vier"
 //!
 //! German uses comma (,) as the decimal separator.
@@ -103,7 +103,7 @@ mod tests {
     #[test]
     fn test_comma_decimal() {
         assert_eq!(parse("3,14"), Some("drei komma eins vier".to_string()));
-        assert_eq!(parse("0,5"), Some("null komma fuenf".to_string()));
+        assert_eq!(parse("0,5"), Some("null komma fünf".to_string()));
     }
 
     #[test]
@@ -118,11 +118,11 @@ mod tests {
     fn test_with_quantity() {
         assert_eq!(
             parse("1,5 milliarden"),
-            Some("eins komma fuenf milliarden".to_string())
+            Some("eins komma fünf milliarden".to_string())
         );
         assert_eq!(
             parse("4,85 millionen"),
-            Some("vier komma acht fuenf millionen".to_string())
+            Some("vier komma acht fünf millionen".to_string())
         );
     }
 
