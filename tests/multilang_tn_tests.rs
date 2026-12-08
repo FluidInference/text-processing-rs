@@ -82,23 +82,20 @@ fn test_es_sentence() {
 fn test_de_cardinal() {
     assert_eq!(tn_normalize_lang("21", "de"), "einundzwanzig");
     assert_eq!(tn_normalize_lang("123", "de"), "einhundertdreiundzwanzig");
-    assert_eq!(
-        tn_normalize_lang("2025", "de"),
-        "zweitausendfuenfundzwanzig"
-    );
+    assert_eq!(tn_normalize_lang("2025", "de"), "zweitausendfünfundzwanzig");
 }
 
 #[test]
 fn test_de_money() {
     assert_eq!(
         tn_normalize_lang("5,50 \u{20ac}", "de"),
-        "fuenf euro und fuenfzig cent"
+        "fünf euro und fünfzig cent"
     );
 }
 
 #[test]
 fn test_de_time() {
-    assert_eq!(tn_normalize_lang("14:30", "de"), "vierzehn uhr dreissig");
+    assert_eq!(tn_normalize_lang("14:30", "de"), "vierzehn uhr dreißig");
     assert_eq!(tn_normalize_lang("0:00", "de"), "mitternacht");
     assert_eq!(tn_normalize_lang("12:00", "de"), "mittag");
 }
@@ -260,24 +257,24 @@ fn test_de_sentence_keeps_words_around_spans() {
     // digits onto the price ("dreihundertzehn millionen ... euro").
     assert_eq!(
         tn_normalize_sentence_lang("Am 3.10.2025 kostete es 12,50 € für 2 Stück.", "de"),
-        "Am dritter oktober zweitausendfuenfundzwanzig kostete es zwoelf euro und fuenfzig cent für zwei Stück."
+        "Am dritten oktober zweitausendfünfundzwanzig kostete es zwölf euro und fünfzig cent für zwei Stück."
     );
     assert_eq!(
         tn_normalize_sentence_lang("Es kostet 12,50 €.", "de"),
-        "Es kostet zwoelf euro und fuenfzig cent."
+        "Es kostet zwölf euro und fünfzig cent."
     );
     assert_eq!(
         tn_normalize_sentence_lang("Sie kam am 3. Oktober 2025 nach Hause.", "de"),
-        "Sie kam am dritter oktober zweitausendfuenfundzwanzig nach Hause."
+        "Sie kam am dritten oktober zweitausendfünfundzwanzig nach Hause."
     );
     assert_eq!(
         tn_normalize_sentence_lang("Wir treffen uns um 17:30 Uhr am Bahnhof.", "de"),
-        "Wir treffen uns um siebzehn uhr dreissig am Bahnhof."
+        "Wir treffen uns um siebzehn uhr dreißig am Bahnhof."
     );
     // The period after a money amount is the sentence's.
     assert_eq!(
         tn_normalize_sentence_lang("Es kostet $5.", "de"),
-        "Es kostet fuenf dollar."
+        "Es kostet fünf dollar."
     );
 }
 

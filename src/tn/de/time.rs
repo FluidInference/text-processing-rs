@@ -1,10 +1,10 @@
 //! Time TN tagger for German.
 //!
 //! Converts written time expressions to spoken German:
-//! - "14:30" → "vierzehn uhr dreissig"
+//! - "14:30" → "vierzehn uhr dreißig"
 //! - "2:00" → "zwei uhr"
 //! - "0:00" → "null uhr"
-//! - "12:00" → "zwoelf uhr"
+//! - "12:00" → "zwölf uhr"
 
 use super::number_to_words;
 
@@ -118,17 +118,14 @@ mod tests {
 
     #[test]
     fn test_colon_format() {
-        assert_eq!(parse("14:30"), Some("vierzehn uhr dreissig".to_string()));
+        assert_eq!(parse("14:30"), Some("vierzehn uhr dreißig".to_string()));
         assert_eq!(parse("2:00"), Some("zwei uhr".to_string()));
-        assert_eq!(parse("8:15"), Some("acht uhr fuenfzehn".to_string()));
+        assert_eq!(parse("8:15"), Some("acht uhr fünfzehn".to_string()));
     }
 
     #[test]
     fn test_uhr_format() {
-        assert_eq!(
-            parse("14 Uhr 30"),
-            Some("vierzehn uhr dreissig".to_string())
-        );
+        assert_eq!(parse("14 Uhr 30"), Some("vierzehn uhr dreißig".to_string()));
         assert_eq!(parse("8 Uhr"), Some("acht uhr".to_string()));
     }
 
@@ -136,7 +133,7 @@ mod tests {
     fn test_special_hours() {
         assert_eq!(parse("0:00"), Some("mitternacht".to_string()));
         assert_eq!(parse("12:00"), Some("mittag".to_string()));
-        assert_eq!(parse("0:30"), Some("null uhr dreissig".to_string()));
+        assert_eq!(parse("0:30"), Some("null uhr dreißig".to_string()));
     }
 
     #[test]
@@ -144,7 +141,7 @@ mod tests {
         assert_eq!(parse("14:00"), Some("vierzehn uhr".to_string()));
         assert_eq!(
             parse("23:59"),
-            Some("dreiundzwanzig uhr neunundfuenfzig".to_string())
+            Some("dreiundzwanzig uhr neunundfünfzig".to_string())
         );
     }
 

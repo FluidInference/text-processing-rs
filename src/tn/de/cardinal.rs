@@ -75,7 +75,7 @@ mod tests {
         assert_eq!(parse("1.000"), Some("eintausend".to_string()));
         assert_eq!(
             parse("2.025"),
-            Some("zweitausendfuenfundzwanzig".to_string())
+            Some("zweitausendfünfundzwanzig".to_string())
         );
     }
 
