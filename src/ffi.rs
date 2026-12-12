@@ -1005,6 +1005,13 @@ mod tests {
         // Each of these panicked inside the library and aborted the host (#108).
         let cases = [
             ("é am est", "en", "é am est"),
+            // The cut before " in the morning" was one byte too long and landed inside "é".
+            ("café in the morning", "en", "café in the morning"),
+            (
+                "the whole night — in the afternoon",
+                "en",
+                "the whole night — in the afternoon",
+            ),
             ("ẞẞ zum beispiel toll", "de", "ẞẞ z.B. toll"),
             (
                 "das alphabet beginnt mit a b c",
