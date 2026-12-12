@@ -343,6 +343,23 @@ fn test_sentence_time_in_context() {
 }
 
 #[test]
+fn test_sentence_tens_lists() {
+    assert_eq!(normalize_sentence("twenty thirty forty"), "20 30 40");
+    assert_eq!(
+        normalize_sentence("count twenty thirty forty fifty"),
+        "count 20 30 40 50"
+    );
+    assert_eq!(
+        normalize_sentence("the plan for twenty thirty"),
+        "the plan for 2030"
+    );
+    assert_eq!(
+        normalize_sentence("the twenty twenty twenty one season"),
+        "the 2020 21 season"
+    );
+}
+
+#[test]
 fn test_sentence_mixed_types() {
     assert_eq!(
         normalize_sentence("I paid five dollars for twenty three items"),

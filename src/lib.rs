@@ -1487,6 +1487,18 @@ where
             best = best_span(pretokens, i, last, &parser);
         }
 
+        // Three or more tens words in a row are a list, not a year and a
+        // number: "twenty thirty forty" reads "20 30 40", as it did before a
+        // twenty + tens pair became a year. A pair stays a year ("the plan for
+        // twenty thirty" -> "2030"), and a tens word that starts a number isn't
+        // part of the list ("the twenty twenty twenty one season" -> "the 2020
+        // 21 season").
+        if matches!(&best, Some((_, _, score)) if hand_off_priority == Some(*score))
+            && tens_list_len(pretokens, i) >= 3
+        {
+            best = best_span(pretokens, i, i + 1, &parser);
+        }
+
         if let Some((mut end, replacement, _)) = best {
             // A tagger that tolerates trailing punctuation ("$5." -> "five
             // dollars") would swallow the sentence's period. After a digit the
@@ -1523,6 +1535,32 @@ where
     }
 
     out
+}
+
+/// How many tens words ("twenty" … "ninety") run from `start`, not counting
+/// one followed by a ones word, an ordinal or a scale word, which starts a
+/// number of its own ("twenty one", "twenty first", "twenty thousand").
+fn tens_list_len(pretokens: &[Pretoken], start: usize) -> usize {
+    const TENS: [&str; 8] = [
+        "twenty", "thirty", "forty", "fifty", "sixty", "seventy", "eighty", "ninety",
+    ];
+    const STARTS_A_NUMBER: [&str; 23] = [
+        "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "first", "second",
+        "third", "fourth", "fifth", "sixth", "seventh", "eighth", "ninth", "hundred", "thousand",
+        "million", "billion", "trillion",
+    ];
+    let word = |k: usize| pretokens.get(k).map(|p| p.text.to_ascii_lowercase());
+    let mut len = 0;
+    while let Some(w) = word(start + len) {
+        if !TENS.contains(&w.as_str()) {
+            break;
+        }
+        if word(start + len + 1).is_some_and(|next| STARTS_A_NUMBER.contains(&next.as_str())) {
+            break;
+        }
+        len += 1;
+    }
+    len
 }
 
 /// The longest span starting at `start` and ending at or before `max_end` that
