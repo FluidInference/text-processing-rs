@@ -71,17 +71,18 @@ fn extract_period_and_tz(original: &str, input_lower: &str) -> (String, String, 
 
     // Check for period (am/pm) - match on lowercase, preserve original casing
     let period_patterns = [
-        (" a m", 4), // " a m" = 4 chars
-        (" am", 3),  // " am" = 3 chars
-        (" p m", 4),
-        (" pm", 3),
-        (" in the morning", 16),
-        (" in the afternoon", 18),
-        (" in the evening", 15),
+        " a m",
+        " am",
+        " p m",
+        " pm",
+        " in the morning",
+        " in the afternoon",
+        " in the evening",
     ];
 
-    for (pattern, len) in &period_patterns {
+    for pattern in &period_patterns {
         if time_part.ends_with(pattern) {
+            let len = pattern.len();
             // Get the suffix from original to check casing
             let suffix_start = original.len().saturating_sub(
                 timezone.len()
@@ -108,7 +109,7 @@ fn extract_period_and_tz(original: &str, input_lower: &str) -> (String, String, 
             // pattern when the original can't be sliced at these offsets.
             let orig_suffix = time_original
                 .map(str::trim)
-                .and_then(|t| t.get(t.len().saturating_sub(*len)..))
+                .and_then(|t| t.get(t.len().saturating_sub(len)..))
                 .unwrap_or(pattern);
 
             period = format_period_with_case(orig_suffix, *pattern);

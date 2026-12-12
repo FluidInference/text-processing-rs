@@ -343,6 +343,19 @@ fn test_sentence_time_in_context() {
 }
 
 #[test]
+fn test_sentence_time_in_the_morning_and_afternoon() {
+    // " in the morning" and " in the afternoon" were cut one byte too long, so the hour
+    // lost its last letter and the time wasn't read, as " in the evening" already was.
+    assert_eq!(normalize_sentence("seven in the morning"), "07:00 a.m.");
+    assert_eq!(normalize_sentence("five in the afternoon"), "05:00 p.m.");
+    assert_eq!(normalize_sentence("seven in the evening"), "07:00 p.m.");
+    assert_eq!(
+        normalize_sentence("call me at seven in the morning"),
+        "call me at 07:00 a.m."
+    );
+}
+
+#[test]
 fn test_sentence_mixed_types() {
     assert_eq!(
         normalize_sentence("I paid five dollars for twenty three items"),
