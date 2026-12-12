@@ -343,6 +343,18 @@ fn test_sentence_time_in_context() {
 }
 
 #[test]
+fn test_sentence_time_hyphenated_minutes() {
+    assert_eq!(
+        normalize_sentence("the train leaves at seven oh-five pm"),
+        "the train leaves at 07:05 p.m."
+    );
+    assert_eq!(
+        normalize_sentence("we start at nine oh-oh pm"),
+        "we start at 09:00 p.m."
+    );
+}
+
+#[test]
 fn test_sentence_mixed_types() {
     assert_eq!(
         normalize_sentence("I paid five dollars for twenty three items"),

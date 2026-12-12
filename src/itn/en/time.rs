@@ -366,7 +366,10 @@ fn parse_simple_hour(word: &str) -> Option<i64> {
 /// Parse minute portion, handling "oh five" = 05, "thirty" = 30
 /// Only accepts patterns that look like valid minutes
 fn parse_minute(input: &str) -> Option<i64> {
-    let words: Vec<&str> = input.split_whitespace().collect();
+    // A hyphen joins the minute's words the way a space does: "oh-five" is
+    // "oh five" and "forty-five" is "forty five".
+    let spaced = input.replace('-', " ");
+    let words: Vec<&str> = spaced.split_whitespace().collect();
 
     if words.is_empty() {
         return None;
@@ -375,7 +378,12 @@ fn parse_minute(input: &str) -> Option<i64> {
     // Handle "o X" or "oh X" pattern for single digit minutes
     if words.len() == 2 && (words[0] == "o" || words[0] == "oh") {
         let digit_word = words[1];
-        let minute = words_to_number(digit_word).map(|n| n as i64)?;
+        // "nine oh oh" is 09:00: the second "oh" is the zero.
+        let minute = if matches!(digit_word, "o" | "oh") {
+            0
+        } else {
+            words_to_number(digit_word).map(|n| n as i64)?
+        };
         if minute >= 0 && minute <= 9 {
             return Some(minute);
         }
@@ -409,7 +417,7 @@ fn parse_minute(input: &str) -> Option<i64> {
         if !is_units {
             return None;
         }
-        let minute = words_to_number(input).map(|n| n as i64)?;
+        let minute = words_to_number(&spaced).map(|n| n as i64)?;
         if minute >= 0 && minute <= 59 {
             return Some(minute);
         }
@@ -468,6 +476,13 @@ mod tests {
     fn test_oh_minutes() {
         assert_eq!(parse("eight o six"), Some("08:06".to_string()));
         assert_eq!(parse("twelve oh five"), Some("12:05".to_string()));
+    }
+
+    #[test]
+    fn test_hyphenated_minutes() {
+        assert_eq!(parse("seven oh-five"), Some("07:05".to_string()));
+        assert_eq!(parse("nine oh-oh"), Some("09:00".to_string()));
+        assert_eq!(parse("two forty-five"), Some("02:45".to_string()));
     }
 
     #[test]
