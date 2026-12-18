@@ -10,3 +10,5 @@
 0.1 M~zero point one M
 0.1 B~zero point one B
 0.1 K~zero point one K
+3.1415926~three point one four one five nine two six
+0.1234567~zero point one two three four five six seven
