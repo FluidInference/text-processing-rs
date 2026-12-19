@@ -1016,6 +1016,9 @@ fn tn_parse_span_lang(span: &str, lang: &str) -> Option<(String, u8)> {
 /// last token to a longer money or measure span (see [`sentence_loop`]).
 const DATE_SPAN_PRIORITY: u8 = 88;
 
+/// Sentence-mode priority of a user's custom ITN rule, the highest.
+const CUSTOM_RULE_PRIORITY: u8 = 110;
+
 /// Try to parse a span of text using sentence-safe taggers.
 ///
 /// Returns `(replacement, priority_score)` if a tagger matches.
@@ -1052,7 +1055,7 @@ fn parse_span(
         );
 
     if let Some(result) = custom_rules::parse(span) {
-        return Some((result, 110));
+        return Some((result, CUSTOM_RULE_PRIORITY));
     }
     if let Some(result) = whitelist::parse(span) {
         return Some((result, 100));
@@ -1444,7 +1447,7 @@ fn pretokenize(input: &str) -> Vec<Pretoken> {
 /// points. `parser` returns `Some((replacement, score))` if the joined span
 /// can be normalized. A span scored `hand_off_priority` gives up its last
 /// token to a longer, higher-scored span that starts there; `None` disables
-/// that.
+/// that, and the other English-only rules here.
 fn sentence_loop<F>(
     pretokens: &[Pretoken],
     max_span_tokens: usize,
@@ -1464,9 +1467,24 @@ where
     let mut i = 0usize;
     let mut prev_replacement_ends_with_period = false;
 
+    // Only a custom rule crosses an "and" that separates two numbers: the longest
+    // match would read "one hundred and two hundred" as "102" and "100".
+    let next_limit = |from: usize| {
+        (from..pretokens.len())
+            .find(|&k| hand_off_priority.is_some() && is_number_separator(pretokens, k))
+            .unwrap_or(pretokens.len())
+    };
+    let mut limit = next_limit(0);
+
     while i < pretokens.len() {
+        if i >= limit {
+            limit = next_limit(i + 1);
+        }
         let max_end = usize::min(pretokens.len(), i + max_span);
         let mut best = best_span(pretokens, i, max_end, &parser);
+        if matches!(&best, Some((end, _, score)) if *end > limit && *score < CUSTOM_RULE_PRIORITY) {
+            best = best_span(pretokens, i, limit, &parser);
+        }
 
         // A span with priority `hand_off_priority` gives up its last token when
         // that token starts a longer span from a higher-priority tagger.
@@ -1477,7 +1495,7 @@ where
             let last = end - 1;
             let handed_off = hand_off_priority == Some(score)
                 && end - i >= 2
-                && (end + 1..=usize::min(pretokens.len(), last + max_span)).any(|after| {
+                && (end + 1..=usize::min(limit, last + max_span)).any(|after| {
                     parser(&span_text(&pretokens[last..after]))
                         .is_some_and(|(_, next_score)| next_score > score)
                 });
@@ -1535,6 +1553,18 @@ where
     }
 
     out
+}
+
+/// Whether the pretoken at `at` is an English "and" between two numbers.
+fn is_number_separator(pretokens: &[Pretoken], at: usize) -> bool {
+    pretokens[at].text.eq_ignore_ascii_case("and")
+        && cardinal::and_separates_numbers(
+            pretokens[..at]
+                .iter()
+                .rev()
+                .flat_map(|p| p.text.rsplit('-')),
+            pretokens[at + 1..].iter().flat_map(|p| p.text.split('-')),
+        )
 }
 
 /// How many tens words ("twenty" … "ninety") run from `start`, not counting

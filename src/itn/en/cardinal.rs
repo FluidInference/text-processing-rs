@@ -182,6 +182,36 @@ fn and_only_after_scale(words: &[&str]) -> bool {
         .all(|pair| pair[1] != "and" || SCALES.contains_key(pair[0]))
 }
 
+/// Whether an `"and"` separates two numbers rather than joining the parts of
+/// one, given the words before it (nearest first) and after it. It does when the
+/// first scale after it that is not smaller than the scale right before it was
+/// already used: `"one hundred and two hundred"`, `"one thousand five hundred
+/// and two thousand"`. A new larger scale multiplies the whole group (`"two
+/// hundred and fifty thousand"`).
+pub(crate) fn and_separates_numbers<'a>(
+    before: impl Iterator<Item = &'a str>,
+    after: impl Iterator<Item = &'a str>,
+) -> bool {
+    let used: Vec<i128> = before.map_while(scale_or_zero).collect();
+    let Some(&joined) = used.first().filter(|scale| **scale > 0) else {
+        return false;
+    };
+    after
+        .map_while(scale_or_zero)
+        .find(|scale| *scale >= joined)
+        .is_some_and(|scale| used.contains(&scale))
+}
+
+/// The value of a scale word, 0 for any other number word, `None` for the rest.
+fn scale_or_zero(word: &str) -> Option<i128> {
+    let word = word.to_lowercase();
+    let word = word.as_str();
+    SCALES
+        .get(word)
+        .copied()
+        .or_else(|| (ONES.contains_key(word) || TENS.contains_key(word)).then_some(0))
+}
+
 /// Convert spoken number words to integer.
 ///
 /// Two readings are accepted, in order:

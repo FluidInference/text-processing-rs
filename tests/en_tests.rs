@@ -613,6 +613,10 @@ fn test_custom_rules_all() {
         "I work at ACME Corp. and use GPT"
     );
 
+    // A rule may cross an "and" that otherwise separates two numbers
+    custom_rules::add_rule("six hundred and six hundred", "SIX_SIX");
+    assert_eq!(normalize_sentence("six hundred and six hundred"), "SIX_SIX");
+
     // Clean up
     custom_rules::clear_rules();
     // After clearing, built-in taggers work again
@@ -671,6 +675,52 @@ fn test_sentence_adjacent_spans() {
         normalize_sentence("between one hundred fifty and two hundred dollars"),
         "between 150 and $200"
     );
+    // "and" after a scale word separates two numbers when that scale comes
+    // again: "one hundred and two" must not take the "two" of "two hundred".
+    for (input, expected) in [
+        (
+            "between one hundred and two hundred dogs",
+            "between 100 and 200 dogs",
+        ),
+        (
+            "between two thousand and three thousand people",
+            "between 2000 and 3 thousand people",
+        ),
+        (
+            "between two thousand and three thousand dollars",
+            "between 2000 and $3000",
+        ),
+        (
+            "between one million and two million users",
+            "between 1 million and 2 million users",
+        ),
+        ("one hundred and one hundred", "100 and 100"),
+        ("one hundred and two hundred and fifty", "100 and 250"),
+        ("one hundred and twenty-two hundred", "100 and 2200"),
+        (
+            "between one thousand five hundred and two thousand people",
+            "between 1500 and 2000 people",
+        ),
+        (
+            "between one thousand and two hundred thousand people",
+            "between 1000 and 200 thousand people",
+        ),
+    ] {
+        assert_eq!(normalize_sentence(input), expected, "{input}");
+    }
+    // Any other scale after "and" belongs to the same number.
+    for (input, expected) in [
+        ("two hundred and fifty thousand", "250 thousand"),
+        ("two thousand and three hundred", "2300"),
+        ("one hundred thousand and two hundred", "100200"),
+        ("one thousand and one nights", "1001 nights"),
+        (
+            "between one hundred and fifty and two hundred dogs",
+            "between 150 and 200 dogs",
+        ),
+    ] {
+        assert_eq!(normalize_sentence(input), expected, "{input}");
+    }
     // With a non-number word separator, they parse as two spans
     assert_eq!(
         normalize_sentence("twenty one versus forty two"),
