@@ -30,7 +30,7 @@ pub fn parse(input: &str) -> Option<String> {
 fn parse_with_scale(original: &str, input_lower: &str) -> Option<String> {
     let scales = ["trillion", "billion", "million", "thousand"];
 
-    for scale in &scales {
+    for (last, scale) in scales.iter().enumerate() {
         if input_lower.ends_with(scale) {
             let num_part = input_lower[..input_lower.len() - scale.len()].trim();
 
@@ -43,7 +43,16 @@ fn parse_with_scale(original: &str, input_lower: &str) -> Option<String> {
                 return Some(format!("{} {}", decimal, orig_scale));
             }
 
-            // Plain number with scale
+            // Plain number with scale. Larger scale words before the last one
+            // make this a full cardinal ("one million one hundred thousand" is
+            // 1100000, not "1000100 thousand"); leave it to the cardinal tagger.
+            let inner: Vec<usize> = num_part
+                .split_whitespace()
+                .filter_map(|w| scales.iter().position(|s| *s == w))
+                .collect();
+            if !inner.is_empty() && inner.iter().all(|&r| r < last) {
+                return None;
+            }
             let num = words_to_number(num_part)? as i64;
             return Some(format!("{} {}", num, orig_scale));
         }
@@ -175,6 +184,16 @@ mod tests {
         assert_eq!(
             parse("four point eight five billion"),
             Some("4.85 billion".to_string())
+        );
+    }
+
+    #[test]
+    fn test_scale_after_larger_scale() {
+        assert_eq!(parse("one million one hundred thousand"), None);
+        assert_eq!(parse("one billion two million"), None);
+        assert_eq!(
+            parse("one hundred thousand"),
+            Some("100 thousand".to_string())
         );
     }
 

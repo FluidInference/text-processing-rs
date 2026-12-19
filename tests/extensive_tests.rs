@@ -35,6 +35,21 @@ fn test_itn_cardinal_large_numbers() {
 }
 
 #[test]
+fn test_itn_cardinal_ending_in_scale_word() {
+    // A number that ends in a scale word but has a larger scale before it is
+    // one cardinal, not "<number> <scale>".
+    assert_eq!(normalize("one million one hundred thousand"), "1100000");
+    assert_eq!(normalize("two million three hundred thousand"), "2300000");
+    assert_eq!(normalize("one billion two million"), "1002000000");
+    assert_eq!(
+        normalize_sentence("one million one hundred thousand people"),
+        "1100000 people"
+    );
+    // Without a larger scale before it, the last scale word still stays.
+    assert_eq!(normalize("one thousand and two thousand"), "1002 thousand");
+}
+
+#[test]
 fn test_itn_cardinal_with_and() {
     assert_eq!(normalize("one hundred and one"), "101");
     assert_eq!(normalize("one thousand and one"), "1001");
