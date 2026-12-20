@@ -471,7 +471,7 @@ dependencies = [
 
 [[package]]
 name = "text-processing-rs"
-version = "0.3.5"
+version = "0.3.6"
 dependencies = [
  "console_error_panic_hook",
  "flate2",
