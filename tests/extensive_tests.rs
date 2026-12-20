@@ -179,6 +179,21 @@ fn test_itn_money_with_cents() {
 }
 
 #[test]
+fn test_itn_money_dollar_and_cents_without_and() {
+    assert_eq!(normalize("one dollar fifty"), "$1.50");
+    assert_eq!(normalize("one dollar one cent"), "$1.01");
+    assert_eq!(normalize("five dollars one cent"), "$5.01");
+    assert_eq!(
+        normalize_sentence("it costs one dollar fifty cents"),
+        "it costs $1.50"
+    );
+    assert_eq!(
+        normalize_sentence("it costs twenty dollars one cent"),
+        "it costs $20.01"
+    );
+}
+
+#[test]
 fn test_itn_money_large_amounts() {
     assert_eq!(normalize("one hundred dollars"), "$100");
     assert_eq!(normalize("one thousand dollars"), "$1000");

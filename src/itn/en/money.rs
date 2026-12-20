@@ -155,12 +155,21 @@ fn parse_dollars_and_cents(input: &str) -> Option<String> {
         }
     }
 
-    // Pattern: "X dollars Y cents" (without "and")
-    if let Some((dollars_part, rest)) = input.split_once(" dollars ") {
-        if rest.ends_with(" cents") {
-            let cents_words = rest.trim_end_matches(" cents");
+    // Pattern: "X dollars Y cents" / "one dollar one cent" (without "and")
+    let without_and = input
+        .split_once(" dollars ")
+        .or_else(|| input.split_once(" dollar "));
+    if let Some((dollars_part, rest)) = without_and {
+        // "cent" only after "one": "two dollars fifty cent" is not an amount.
+        let cents_words = rest
+            .strip_suffix(" cents")
+            .or_else(|| (rest == "one cent").then_some("one"));
+        if let Some(cents_words) = cents_words {
             let dollars = words_to_number(dollars_part)? as i64;
             let cents = words_to_number(cents_words)? as i64;
+            if cents >= 100 {
+                return None;
+            }
             return Some(format!("${}.{:02}", dollars, cents));
         }
         // Pattern: "X dollars Y" (implied cents, e.g., "seventy five dollars sixty three")
@@ -364,6 +373,16 @@ mod tests {
             parse("twenty nine dollars fifty"),
             Some("$29.50".to_string())
         );
+    }
+
+    #[test]
+    fn test_dollar_cents_without_and() {
+        assert_eq!(parse("one dollar fifty"), Some("$1.50".to_string()));
+        assert_eq!(parse("one dollar five"), Some("$1.05".to_string()));
+        assert_eq!(parse("one dollar one cent"), Some("$1.01".to_string()));
+        assert_eq!(parse("five dollars one cent"), Some("$5.01".to_string()));
+        assert_eq!(parse("five dollars one hundred cents"), None);
+        assert_eq!(parse("two dollars fifty cent"), None);
     }
 
     #[test]
