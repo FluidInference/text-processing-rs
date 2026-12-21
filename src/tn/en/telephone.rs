@@ -46,6 +46,18 @@ pub fn parse(input: &str) -> Option<String> {
         return None;
     }
 
+    // Digits around a single "." are a decimal ("3.1415926"), and a "-" in
+    // front of a plain number is a minus sign ("-1234567"); neither is a
+    // phone number.
+    if let Some(number) = trimmed.strip_prefix('-') {
+        if number.chars().all(|c| c.is_ascii_digit()) || is_plain_decimal(number) {
+            return None;
+        }
+    }
+    if is_plain_decimal(trimmed) {
+        return None;
+    }
+
     // Must contain at least one separator (-, ., space, parens) to distinguish
     // from plain numbers like "1000000"
     let has_separator = trimmed
@@ -88,6 +100,19 @@ pub fn parse(input: &str) -> Option<String> {
     }
 
     Some(parts.join(", "))
+}
+
+/// `DIGITS.DIGITS` with no other separator, e.g. "1234.567".
+fn is_plain_decimal(input: &str) -> bool {
+    match input.split_once('.') {
+        Some((int, frac)) => {
+            !int.is_empty()
+                && !frac.is_empty()
+                && int.chars().all(|c| c.is_ascii_digit())
+                && frac.chars().all(|c| c.is_ascii_digit())
+        }
+        None => false,
+    }
 }
 
 /// Split phone number into groups by separators.
@@ -219,6 +244,18 @@ mod tests {
         assert_eq!(
             parse("555.123.4567"),
             Some("five five five, one two three, four five six seven".to_string())
+        );
+    }
+
+    #[test]
+    fn test_negative_number_or_decimal_is_not_a_phone() {
+        assert_eq!(parse("-1234567"), None);
+        assert_eq!(parse("-7449.508"), None);
+        assert_eq!(parse("3.1415926"), None);
+        assert_eq!(parse("1234.567"), None);
+        assert_eq!(
+            parse("-123-456-7890"),
+            Some("one two three, four five six, seven eight nine zero".to_string())
         );
     }
 

@@ -209,6 +209,22 @@ fn test_tn_sentence_mixed() {
 }
 
 #[test]
+fn test_tn_minus_sign_and_decimal_point_not_read_as_phone() {
+    assert_eq!(
+        tn_normalize_sentence("pi is 3.1415926"),
+        "pi is three point one four one five nine two six"
+    );
+    assert_eq!(
+        tn_normalize("-1234567"),
+        "minus one million two hundred thirty four thousand five hundred and sixty seven"
+    );
+    assert_eq!(
+        tn_normalize_sentence("it fell to -1234567 points"),
+        "it fell to minus one million two hundred thirty four thousand five hundred and sixty seven points"
+    );
+}
+
+#[test]
 fn test_tn_roundtrip_cardinal() {
     // Verify that ITN(TN(written)) ≈ written for simple cardinals
     use text_processing_rs::normalize;
